@@ -229,9 +229,7 @@ const handleThumbnailChange = (e) => {
         navigate("/");
       }, 1500);
     } catch (err) {
-      console.error("Video upload failed:", err.response?.data || err);
-      console.error("Status:", err.response?.status);
-
+     
       const responseData = err.response?.data;
 
       setError(

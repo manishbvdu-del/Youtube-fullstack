@@ -209,17 +209,19 @@ function WatchVideo() {
         try {
             setAddingPlaylistId(playlistId);
             // Expected backend route: PATCH /playlists/add/:videoId/:playlistId
-            await api.patch(`/playlists/add/${video._id}/${playlistId}`);
+            await api.post(
+                `/playlists/${playlistId}/videos/${videoId}`
+            );
             toast.success("Video added to playlist!");
             setPlaylists((items) =>
                 items.map((playlist) =>
                     playlist._id === playlistId
                         ? {
-                              ...playlist,
-                              videos: Array.isArray(playlist.videos)
-                                  ? [...playlist.videos, video._id]
-                                  : [video._id],
-                          }
+                            ...playlist,
+                            videos: Array.isArray(playlist.videos)
+                                ? [...playlist.videos, video._id]
+                                : [video._id],
+                        }
                         : playlist
                 )
             );
@@ -341,11 +343,10 @@ function WatchVideo() {
                                     type="button"
                                     onClick={handleSubscribe}
                                     disabled={subscribing}
-                                    className={`rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
-                                        isSubscribed
+                                    className={`rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${isSubscribed
                                             ? "bg-neutral-700 text-white hover:bg-neutral-600"
                                             : "bg-white text-black hover:bg-neutral-200"
-                                    }`}
+                                        }`}
                                 >
                                     {subscribing ? "Please wait..." : isSubscribed ? "Subscribed" : "Subscribe"}
                                 </button>
@@ -367,11 +368,10 @@ function WatchVideo() {
                                 type="button"
                                 onClick={handleLike}
                                 disabled={liking}
-                                className={`flex items-center gap-2 rounded-full px-4 py-2 font-semibold transition disabled:opacity-50 ${
-                                    isLiked
+                                className={`flex items-center gap-2 rounded-full px-4 py-2 font-semibold transition disabled:opacity-50 ${isLiked
                                         ? "bg-blue-600 text-white hover:bg-blue-700"
                                         : "bg-[#272727] text-white hover:bg-[#3f3f3f]"
-                                }`}
+                                    }`}
                             >
                                 <ThumbsUp size={18} />
                                 {likeCount.toLocaleString()} {isLiked ? "Liked" : "Like"}

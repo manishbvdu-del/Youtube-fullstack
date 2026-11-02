@@ -16,54 +16,39 @@ const CreatePlaylist = () => {
     const [error, setError] = useState("");
 
     // Handle form submission
-   
-const handleCreatePlaylist = async (e) => {
-    e.preventDefault();
+    const handleCreatePlaylist = async (e) => {
+        e.preventDefault();
 
-    console.log("1. Form submitted");
-    console.log("2. Name:", name);
-    console.log("3. Description:", description);
+        if (!name.trim() || !description.trim()) {
+            setError("Please enter both playlist name and description.");
+            return;
+        }
 
-    if (!name.trim() || !description.trim()) {
-        setError("Please enter both playlist name and description.");
-        console.log("Validation failed");
-        return;
-    }
+        try {
+            setLoading(true);
+            setError("");
 
-    try {
-        setLoading(true);
-        setError("");
+            const response = await api.post("/playlists", {
+                name: name.trim(),
+                description: description.trim(),
+            });
 
-        console.log("4. Sending POST /playlists");
+            alert("Playlist created successfully!");
 
-        const response = await api.post("/playlists", {
-            name: name.trim(),
-            description: description.trim(),
-        });
+            navigate("/playlists", { replace: true });
 
-        console.log("5. API SUCCESS:", response.status);
-        console.log("6. Response data:", response.data);
+        } catch (err) {
+            const message =
+                err.response?.data?.message ||
+                err.message ||
+                "Unable to create playlist.";
 
-        alert("Playlist created successfully!");
+            setError(message);
 
-        navigate("/playlists", { replace: true });
-    } catch (err) {
-        console.error("PLAYLIST ERROR:", err);
-        console.error("Error status:", err.response?.status);
-        console.error("Error response:", err.response?.data);
-        console.error("Request URL:", err.config?.url);
-
-        const message =
-            err.response?.data?.message ||
-            err.message ||
-            "Unable to create playlist.";
-
-        setError(message);
-    } finally {
-        setLoading(false);
-    }
-};
-
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-[#0f0f0f] text-white px-4 py-6 sm:px-8">
@@ -128,7 +113,7 @@ const handleCreatePlaylist = async (e) => {
                         className="mb-5 w-full resize-y rounded-lg border border-gray-700 bg-[#0f0f0f] p-3 outline-none focus:border-white"
                     />
 
-                    {/* Display errors from validation or backend */}
+                    {/* Display errors */}
                     {error && (
                         <p className="mb-4 text-sm text-red-400">
                             {error}

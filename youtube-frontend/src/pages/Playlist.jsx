@@ -19,23 +19,11 @@ const Playlist = () => {
         const userResponse = await api.get("/users/current-user");
         const user = userResponse.data.data;
 
-        console.log("Current user:", user);
-        console.log("User ID:", user?._id);
-
-        const url = `/playlists/user/${user._id}`;
-        console.log("Fetching playlists from:", url);
-
-        const response = await api.get(url);
-
-        console.log("Playlist response:", response.data);
-
+        const response = await api.get(`/playlists/user/${user._id}`);
         const data = response.data.data;
+        
         setPlaylists(Array.isArray(data) ? data : data?.playlists || []);
     } catch (err) {
-        console.error("Playlist error:", err.response?.status);
-        console.error("Playlist error response:", err.response?.data);
-        console.error("Failed URL:", err.config?.url);
-
         setError(
             err.response?.data?.message ||
             "Unable to load playlists. Please try again."
