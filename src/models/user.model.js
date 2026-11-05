@@ -70,9 +70,6 @@ userSchema.methods.isPasswordCorrect = async function (password){
 
 // Generate Access Token
 userSchema.methods.generateAccessToken = function(){
-    console.log("Access token generation started");
-   console.log("Access secret exists:", !!process.env.ACCESS_TOKEN_SECRET);
-   console.log("Access expiry:", process.env.ACCESS_TOKEN_EXPIRY);
 
    return jwt.sign(
     {
@@ -90,10 +87,7 @@ userSchema.methods.generateAccessToken = function(){
 
 // Generate Refresh Token
 userSchema.methods.generateRefreshToken = function(){
-      console.log("Refresh token generation started");
-   console.log("Refresh secret exists:", !!process.env.REFRESH_TOKEN_SECRET);
-   console.log("Refresh expiry:", process.env.REFRESH_TOKEN_EXPIRY);
-
+   
       return jwt.sign(
     {
         _id:this._id

@@ -184,7 +184,6 @@ const addVideoToPlaylist = asyncHandler(async(req,res) => {
     )
 })
 
-
 const removeVideoFromPlaylist = asyncHandler(async(req,res) => {
 
     const {playlistId,videoId} = req.params

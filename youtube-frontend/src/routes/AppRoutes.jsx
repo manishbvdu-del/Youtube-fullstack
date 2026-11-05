@@ -15,6 +15,8 @@ import Subscription from "../pages/Subscriptions";
 import Channel from "../pages/Channel";
 import UploadVideo from "../pages/UploadVideo";
 import CreatePlaylist from "../pages/CreatePlaylist";
+import ChangePassword from "../pages/ChangePassword";
+import Settings from "../pages/Settings";
 import NotFound from "../pages/NotFound";
 
 const AppRoutes = () => {
@@ -112,14 +114,30 @@ const AppRoutes = () => {
                     </ProtectedRoute>
                 }
             />
-            <Route 
-            path="/tweets"
-             element={
-                <ProtectedRoute>
-                <Tweets />
-                </ProtectedRoute>
-            }
+            <Route
+                path="/tweets"
+                element={
+                    <ProtectedRoute>
+                        <Tweets />
+                    </ProtectedRoute>
+                }
             />
+            <Route
+                path="/change-password"
+                element={
+                    <ProtectedRoute>
+                        <ChangePassword />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+    path="/settings"
+    element={
+        <ProtectedRoute>
+            <Settings />
+        </ProtectedRoute>
+    }
+/>
 
             {/* Not Found */}
             <Route path="*" element={<NotFound />} />

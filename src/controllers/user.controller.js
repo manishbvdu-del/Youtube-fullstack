@@ -6,6 +6,7 @@ import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from 'jsonwebtoken'
 import mongoose from "mongoose";
+import { Video } from "../models/video.model.js";
 
 
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -54,8 +55,6 @@ const registerUser = asyncHandler(async (req, res) => {
     // return res
 
     const { fullname, email, username, password } = req.body;
-    console.log("Email", email);
-
     if (
         [fullname, email, username, password].some(
             (field) => field?.trim() === ""
@@ -74,10 +73,6 @@ const registerUser = asyncHandler(async (req, res) => {
             "User with email or username already exists"
         );
     }
-
-    console.log("Content-Type:", req.headers["content-type"]);
-console.log("Request files:", req.files);
-console.log("Request body:", req.body);
      
     const avatarLocalPath = req.files?.avatar?.[0]?.path;
     const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
@@ -134,18 +129,7 @@ const loginUser = asyncHandler(async (req, res) => {
     // password check
     // access and refresh token
     // send cookies
-      console.log("URL:", req.originalUrl);
-    console.log("Method:", req.method);
-    console.log("Content-Type:", req.headers["content-type"]);
-    console.log("Body:", req.body);
-
     const { email, username, password } = req.body || {};
-
-
-console.log("Login body:", req.body);
-console.log("Email:", email);
-console.log("Username:", username);
-console.log("Password received:", Boolean(password));
 
     if (!password || (!username && !email)) {
         throw new ApiError(
@@ -181,9 +165,7 @@ const options = {
     sameSite: "lax"
 };
 
-
-    return res
-        .status(200)
+        return res.status(200)
         .cookie("accessToken", accessToken, options)
         .cookie("refreshToken", refreshToken, options)
         .json(
@@ -484,7 +466,54 @@ const getWatchHistory = asyncHandler(async(req,res) =>{
     )
 })
 
+const addToWatchHistory = asyncHandler(async (req, res) => {
+    console.log("ADD TO WATCH HISTORY ROUTE HIT");
+    console.log("Request body:", req.body);
+    console.log("Logged in user:", req.user?._id);
+    const { videoId } = req.body;
 
+    // Validate video ID
+    if (!mongoose.Types.ObjectId.isValid(videoId)) {
+        throw new ApiError(400, "Invalid video ID");
+    }
+
+    // Check whether video exists
+    const video = await Video.findById(videoId);
+
+    if (!video) {
+        throw new ApiError(404, "Video not found");
+    }
+
+    // Remove duplicate and add video at the beginning
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $pull: {
+                watchHistory: video._id
+            }
+        }
+    );
+
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $push: {
+                watchHistory: {
+                    $each: [video._id],
+                    $position: 0
+                }
+            }
+        }
+    );
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "Watch history updated successfully"
+        )
+    );
+});
 
 export {
     registerUser,
@@ -497,6 +526,7 @@ export {
     updateUserAvatar,
     updateUserCoverImage,
     getUserChannelProfile,
-    getWatchHistory
+    getWatchHistory,
+    addToWatchHistory
 };
 

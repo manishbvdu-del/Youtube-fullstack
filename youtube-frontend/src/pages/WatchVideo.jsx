@@ -234,6 +234,25 @@ function WatchVideo() {
         }
     };
 
+    const addToWatchHistory = async () => {
+    if (!user || !video?._id) return;
+
+    try {
+        const response = await api.post("/users/history", {
+            videoId: video._id
+        });
+
+        console.log("Watch history saved:", response.data);
+
+    } catch (error) {
+        console.error(
+            "Watch history error:",
+            error.response?.status,
+            error.response?.data || error.message
+        );
+    }
+};
+
     if (authLoading) {
         return (
             <div className="flex min-h-[60vh] items-center justify-center bg-[#0f0f0f] text-white">
@@ -286,6 +305,7 @@ function WatchVideo() {
                                 playsInline
                                 preload="metadata"
                                 poster={video.thumbnail?.url || video.thumbnail || video.thumbnailUrl || undefined}
+                                onPlay={addToWatchHistory}
                             >
                                 <source src={videoSrc} type="video/mp4" />
                                 Your browser does not support HTML video.

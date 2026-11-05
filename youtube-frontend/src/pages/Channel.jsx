@@ -1,211 +1,199 @@
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
 import api from "../api/axios";
 
-const Channel = () => {
-  const { username } = useParams();
+function Channel() {
+    const { username } = useParams();
 
-  const [channel, setChannel] = useState(null);
-  const [videos, setVideos] = useState([]);
-  const [isSubscribed, setIsSubscribed] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [subscribing, setSubscribing] = useState(false);
-  const [error, setError] = useState("");
+    const [channel, setChannel] = useState(null);
+    const [videos, setVideos] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-  const handleSubscribe = async () => {
-    if (!channel || subscribing) return;
+    useEffect(() => {
+        const fetchChannel = async () => {
+            try {
+                setLoading(true);
+                setError("");
 
-    try {
-      setSubscribing(true);
+                // 1. Fetch channel details using username
+                const channelResponse = await api.get(
+                    `/users/c/${encodeURIComponent(username)}`
+                );
 
-      const response = await api.post(
-        `/subscriptions/c/${channel._id}`
-      );
+                const channelData = channelResponse.data?.data;
 
-      const subscribed = response.data.data.subscribed;
+                if (!channelData) {
+                    throw new Error("Channel not found");
+                }
 
-      setIsSubscribed(subscribed);
+                setChannel(channelData);
 
-      // Refresh channel details to update subscriber count.
-      const profileResponse = await api.get(
-        `/users/c/${encodeURIComponent(username)}`
-      );
+                // 2. Fetch videos uploaded by this channel
+                const videoResponse = await api.get("/videos", {
+                    params: {
+                        userId: channelData._id,
+                        page: 1,
+                        limit: 20
+                    }
+                });
 
-      const updatedChannel = profileResponse.data.data;
+                const videoData = videoResponse.data?.data;
 
-      setChannel(updatedChannel);
-      setIsSubscribed(updatedChannel.isSubscribed ?? subscribed);
-    } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Unable to update subscription. Please log in."
-      );
-    } finally {
-      setSubscribing(false);
-    }
-  };
+                // Handle paginated and non-paginated responses
+                const videoList = Array.isArray(videoData)
+                    ? videoData
+                    : videoData?.docs || [];
 
-  useEffect(() => {
-    let cancelled = false;
+                setVideos(videoList);
 
-    const loadChannel = async () => {
-      try {
-        setLoading(true);
-        setError("");
+            } catch (error) {
+                console.error(
+                    "Failed to fetch channel:",
+                    error.response?.data || error.message
+                );
 
-        const response = await api.get(
-          `/users/c/${encodeURIComponent(username)}`
-        );
+                setError(
+                    error.response?.data?.message ||
+                    error.message ||
+                    "Unable to load channel"
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
 
-        if (cancelled) return;
-
-        const channelData = response.data.data;
-
-        setChannel(channelData);
-        setIsSubscribed(channelData.isSubscribed ?? false);
-
-        const videoResponse = await api.get("/videos", {
-          params: {
-            userId: channelData._id,
-            limit: 20
-          }
-        });
-
-        if (cancelled) return;
-
-        const result = videoResponse.data.data;
-
-        setVideos(
-          Array.isArray(result)
-            ? result
-            : result?.videos ?? []
-        );
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err.response?.data?.message ||
-            "Unable to load channel"
-          );
+        if (username) {
+            fetchChannel();
         }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
+    }, [username]);
 
-    if (username) {
-      loadChannel();
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [username]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black text-white p-6">
-        Loading channel...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-black text-red-400 p-6">
-        {error}
-      </div>
-    );
-  }
-
-  if (!channel) return null;
-
-  return (
-    <div className="min-h-screen bg-black text-white p-6">
-      {/* Channel Banner */}
-      <img
-        src={channel.coverImage || "https://placehold.co/1200x300"}
-        alt="Channel banner"
-        className="w-full h-40 md:h-60 object-cover rounded-xl"
-      />
-
-      {/* Channel Details */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 mt-6">
-        <img
-          src={channel.avatar || "https://placehold.co/120x120"}
-          alt="Channel avatar"
-          className="w-24 h-24 rounded-full object-cover"
-        />
-
-        <div className="text-center sm:text-left">
-          <h1 className="text-2xl font-bold">
-            {channel.fullname}
-          </h1>
-
-          <p className="text-gray-400">
-            @{channel.username}
-          </p>
-
-          <p className="text-gray-400 mt-1">
-            {channel.subscriberCount ?? 0} subscribers
-          </p>
-
-          <p className="text-gray-400 text-sm mt-1">
-            {channel.channelsSubscribedToCount ?? 0} subscriptions
-          </p>
-
-          <button
-            onClick={handleSubscribe}
-            disabled={subscribing}
-            className={`mt-3 px-5 py-2 rounded-full font-semibold disabled:opacity-50 ${
-              isSubscribed
-                ? "bg-gray-700 text-white"
-                : "bg-white text-black"
-            }`}
-          >
-            {subscribing
-              ? "Please wait..."
-              : isSubscribed
-                ? "Subscribed"
-                : "Subscribe"}
-          </button>
-        </div>
-      </div>
-
-      {/* Videos Section */}
-      <h2 className="text-xl font-bold mt-8 mb-4">
-        Videos
-      </h2>
-
-      {videos.length === 0 ? (
-        <p className="text-gray-400">
-          No videos uploaded yet.
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {videos.map((video) => (
-            <div key={video._id}>
-              <img
-                src={video.thumbnail}
-                alt={video.title}
-                className="w-full aspect-video object-cover rounded-xl"
-              />
-
-              <h3 className="mt-2 font-semibold">
-                {video.title}
-              </h3>
-
-              <p className="text-sm text-gray-400">
-                {video.views} views
-              </p>
+    if (loading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#0f0f0f] text-white">
+                Loading channel...
             </div>
-          ))}
+        );
+    }
+
+    if (error || !channel) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#0f0f0f] text-center text-red-400">
+                {error || "Channel not found"}
+            </div>
+        );
+    }
+
+    const totalViews = videos.reduce(
+        (total, video) => total + Number(video.views || 0),
+        0
+    );
+
+    return (
+        <div className="min-h-screen bg-[#0f0f0f] px-4 pb-10 pt-20 text-white md:px-8">
+
+            {/* Cover Image */}
+            <div className="h-40 w-full overflow-hidden rounded-xl bg-neutral-800 md:h-64">
+                {channel.coverImage && (
+                    <img
+                        src={channel.coverImage}
+                        alt="Channel cover"
+                        className="h-full w-full object-cover"
+                    />
+                )}
+            </div>
+
+            {/* Channel Information */}
+            <div className="mt-6 flex flex-col gap-5 border-b border-neutral-800 pb-6 sm:flex-row sm:items-center">
+
+                {/* Avatar */}
+                <div className="h-28 w-28 shrink-0 overflow-hidden rounded-full bg-neutral-700">
+                    {channel.avatar ? (
+                        <img
+                            src={channel.avatar}
+                            alt={channel.username}
+                            className="h-full w-full object-cover"
+                        />
+                    ) : (
+                        <div className="flex h-full w-full items-center justify-center text-4xl font-bold">
+                            {channel.username?.charAt(0).toUpperCase()}
+                        </div>
+                    )}
+                </div>
+
+                {/* Details */}
+                <div>
+                    <h1 className="text-2xl font-bold md:text-3xl">
+                        {channel.fullname}
+                    </h1>
+
+                    <p className="mt-1 text-sm text-gray-400">
+                        @{channel.username}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-400">
+                        <span>
+                            {videos.length} videos
+                        </span>
+
+                        <span>
+                            {totalViews} views
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            {/* Videos Section */}
+            <div className="mt-7">
+
+                <h2 className="mb-5 text-xl font-semibold">
+                    Videos
+                </h2>
+
+                {videos.length === 0 ? (
+                    <p className="text-gray-400">
+                        This channel has not uploaded any videos yet.
+                    </p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+                        {videos.map((video) => (
+                            <Link
+                                key={video._id}
+                                to={`/watch/${video._id}`}
+                                className="group"
+                            >
+                                {/* Thumbnail */}
+                                <div className="aspect-video overflow-hidden rounded-xl bg-neutral-800">
+                                    <img
+                                        src={video.thumbnail}
+                                        alt={video.title}
+                                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                    />
+                                </div>
+
+                                {/* Video Details */}
+                                <div className="mt-3">
+                                    <h3 className="line-clamp-2 font-semibold">
+                                        {video.title}
+                                    </h3>
+
+                                    <p className="mt-1 text-sm text-gray-400">
+                                        {video.views || 0} views
+                                    </p>
+                                </div>
+                            </Link>
+                        ))}
+
+                    </div>
+                )}
+
+            </div>
+
         </div>
-      )}
-    </div>
-  );
-};
+    );
+}
 
 export default Channel;
