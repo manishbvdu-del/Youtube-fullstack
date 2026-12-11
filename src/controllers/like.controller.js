@@ -223,5 +223,6 @@ export {
     toggleTweetLike,
     getVideoLikeCount,
     getCommentLikeCount,
-    getTweetLikeCount
+    getTweetLikeCount,
+    getLikedVideos
 }
