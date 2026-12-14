@@ -246,7 +246,10 @@ const refreshAccessToken = asyncHandler(async(req,res) =>{
             .cookie("accessToken",accessToken,options)
             .cookie("refreshToken",refreshToken,options)
             .json(
-                new ApiResponse (200,{accessToken,refreshToken},
+                new ApiResponse (200,
+                    {
+                    accessToken,refreshToken
+                },
                     "Access token refreshed"
                 )
             )
@@ -465,9 +468,7 @@ const getWatchHistory = asyncHandler(async(req,res) =>{
 })
 
 const addToWatchHistory = asyncHandler(async (req, res) => {
-    console.log("ADD TO WATCH HISTORY ROUTE HIT");
-    console.log("Request body:", req.body);
-    console.log("Logged in user:", req.user?._id);
+   
     const { videoId } = req.body;
 
     // Validate video ID
