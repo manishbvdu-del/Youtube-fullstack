@@ -77,10 +77,7 @@ function WatchVideo() {
                 setIsLiked(Boolean(videoData.isLiked ?? videoData.liked ?? false));
             } catch (err) {
                 if (!cancelled) {
-                    console.error(
-                        "Failed to fetch video:",
-                        err.response?.data || err.message
-                    );
+                    
                     setError(
                         err.response?.data?.message ||
                         err.message ||

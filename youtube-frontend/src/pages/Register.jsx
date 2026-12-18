@@ -37,14 +37,12 @@ function Register() {
             formData.append("coverImage", coverImage);
         }
 
-       const result = await AuthService.register(formData);
-       
-        console.log("Registration response:", result);
+        await AuthService.register(formData);
+
         toast.success("Registration successful!");
         navigate("/login");
     } catch (error) {
-        console.error("Registration error:", error.response?.data || error);
-
+    
         toast.error(
             error.response?.data?.message ||
             "Registration failed"
@@ -64,10 +62,6 @@ function Register() {
                 <h1 className="text-center text-3xl font-bold">
                     Create Account
                 </h1>
-
-                <p className="text-center text-gray-400">
-                    Join YouTube Clone
-                </p>
 
                 <input
                     type="text"

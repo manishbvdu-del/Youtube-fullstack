@@ -28,11 +28,7 @@ function Login() {
             toast.success("Login successful!");
             navigate("/");
         } catch (error) {
-            console.error(
-                "Login error:",
-                error.response?.data || error
-            );
-
+           
             toast.error(
                 error.response?.data?.message ||
                 "Login failed"
@@ -51,11 +47,7 @@ function Login() {
                 <h1 className="text-center text-3xl font-bold">
                     Sign In
                 </h1>
-
-                <p className="text-center text-gray-400">
-                    Welcome back to YouTube Clone
-                </p>
-
+                
                 <input
                     type="text"
                     placeholder="Username or email"

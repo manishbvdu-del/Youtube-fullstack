@@ -33,8 +33,7 @@ function Home() {
                     setVideos(list);
                 }
             } catch (err) {
-                console.error("Fetch videos error:", err);
-
+               
                 if (!cancelled) {
                     setError(
                         "Could not load videos. Check your backend and API route."

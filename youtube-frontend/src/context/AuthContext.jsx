@@ -15,8 +15,6 @@ const fetchCurrentUser = useCallback(async () => {
     try {
         const response = await api.get("/users/current-user");
 
-        console.log("Current user API response:", response.data);
-
         const userData = response.data?.data;
 
         if (userData && typeof userData === "object") {
