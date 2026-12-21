@@ -43,7 +43,7 @@ const handleVideoChange = (e) => {
     video.onloadedmetadata = () => {
       const videoDuration = video.duration;
       URL.revokeObjectURL(video.src);
-      
+
       if (!Number.isFinite(videoDuration) || videoDuration <= 0) {
         setDuration(0);
         setError("Unable to read video duration. Please select another video.");
@@ -61,38 +61,21 @@ const handleVideoChange = (e) => {
     video.src = URL.createObjectURL(file);
 };
 const handleThumbnailChange = (e) => {
-    // Get the first selected file from the input element.
+   
     const file = e.target.files?.[0];
-
-    // If no file is selected, stop the function.
     if (!file) return;
 
-    // Check whether the selected file is an image.
-    // Examples: image/png, image/jpeg, image/webp.
+    
     if (!file.type.startsWith("image/")) {
-      // Display an error if the selected file is not an image.
       setError("Please select a valid thumbnail image.");
-
-      // Stop the function so the invalid file is not saved.
       return;
     }
-
-    // Clear any previous error message.
     setError("");
-
-    // Store the selected image file in React state.
-    // This file can later be sent to the backend for uploading.
     setThumbnail(file);
 
-    // Check whether an old thumbnail preview URL exists.
     if (thumbnailPreview) {
-      // Release the old preview URL from memory
-      // because it is no longer needed.
       URL.revokeObjectURL(thumbnailPreview);
     }
-
-    // Create a temporary URL for the selected image
-    // and store it in state to display the preview.
     setThumbnailPreview(URL.createObjectURL(file));
   };
 

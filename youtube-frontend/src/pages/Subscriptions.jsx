@@ -163,6 +163,7 @@ const Subscription = () => {
                                             handleUnsubscribe(channel._id)
                                         }
                                         disabled={unsubscribingId === channel._id}
+                                        
                                         className="bg-white text-black hover:bg-gray-200 disabled:opacity-50 px-4 py-2 rounded-full text-sm font-medium"
                                     >
                                         {unsubscribingId === channel._id
